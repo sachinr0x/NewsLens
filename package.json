@@ -1,0 +1,23 @@
+{
+  "name": "newslens",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": ["apps/*"],
+  "engines": { "node": ">=24.2 <25" },
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env --watch apps/api/src/server.ts",
+    "start": "node --env-file-if-exists=.env apps/api/src/server.ts",
+    "db:migrate": "node --env-file-if-exists=.env apps/api/scripts/migrate.ts",
+    "lint": "eslint apps/api",
+    "typecheck": "tsc --project apps/api/tsconfig.json",
+    "test": "vitest run apps/api/test/health.test.ts",
+    "test:integration": "node --env-file-if-exists=.env node_modules/vitest/vitest.mjs run apps/api/test/database.integration.test.ts"
+  },
+  "devDependencies": {
+    "eslint": "^10.16.0",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.49.0",
+    "vitest": "^4.0.0"
+  }
+}

@@ -1,0 +1,19 @@
+name: newslens
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-newslens}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-newslens_local}
+      POSTGRES_DB: ${POSTGRES_DB:-newslens}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+volumes:
+  postgres-data:

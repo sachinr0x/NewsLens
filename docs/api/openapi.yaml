@@ -1,0 +1,54 @@
+openapi: 3.1.0
+info:
+  title: NewsLens API
+  version: 0.1.0
+  description: Implemented foundation endpoints.
+servers:
+  - url: http://127.0.0.1:3000
+paths:
+  /api/v1/health:
+    get:
+      operationId: getHealth
+      summary: Check that the API process can serve HTTP
+      responses:
+        "200":
+          description: API is running
+          headers:
+            Cache-Control:
+              schema: { type: string, const: no-store }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status: { type: string, const: ok }
+  /api/v1/readiness:
+    get:
+      operationId: getReadiness
+      summary: Check that the API can reach the foundational PostgreSQL schema
+      responses:
+        "200":
+          description: Database and schema are ready
+          headers:
+            Cache-Control:
+              schema: { type: string, const: no-store }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status: { type: string, const: ready }
+        "503":
+          description: Database or schema is unavailable
+          headers:
+            Cache-Control:
+              schema: { type: string, const: no-store }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status: { type: string, const: unavailable }
