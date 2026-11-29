@@ -19,3 +19,5 @@ NewsLens is an English-language, guest-first news discovery app with contextual 
 ## Review checkpoints
 
 Pause before starting a major milestone, changing the architecture or stack, enabling a provider, adding paid services, storing full text, changing privacy policy, introducing automated political classifications, destructive migrations or Git operations, publishing source code, deploying publicly, or introducing payments. Use local Git until publication is approved.
+
+- The user runs all commits and pushes. Codex lists the exact files to stage and provides the staging, commit, and push commands for the user to run.
