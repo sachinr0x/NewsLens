@@ -2,9 +2,14 @@ import request from "supertest";
 import { describe, expect, it } from "vitest";
 import { createApp } from "../src/app.ts";
 
+const emptyCatalog = {
+  latest: async () => ({ items: [], nextCursor: null }),
+  article: async () => null,
+};
+
 describe("health endpoints", () => {
   it("reports liveness even if PostgreSQL checks fail", async () => {
-    const app = createApp(() => Promise.reject(new Error("Database offline")));
+    const app = createApp(() => Promise.reject(new Error("Database offline")), emptyCatalog);
 
     await request(app).get("/api/v1/health")
       .expect("Cache-Control", "no-store")
@@ -12,7 +17,7 @@ describe("health endpoints", () => {
   });
 
   it("reports readiness when dependencies pass", async () => {
-    const app = createApp(() => Promise.resolve(true));
+    const app = createApp(() => Promise.resolve(true), emptyCatalog);
 
     await request(app).get("/api/v1/readiness")
       .expect("Cache-Control", "no-store")
@@ -20,14 +25,14 @@ describe("health endpoints", () => {
   });
 
   it("returns 503 when the schema is unavailable", async () => {
-    const app = createApp(() => Promise.resolve(false));
+    const app = createApp(() => Promise.resolve(false), emptyCatalog);
 
     await request(app).get("/api/v1/readiness")
       .expect(503, { status: "unavailable" });
   });
 
   it("omits internal details when a database check throws", async () => {
-    const app = createApp(() => Promise.reject(new Error("Private dependency details")));
+    const app = createApp(() => Promise.reject(new Error("Private dependency details")), emptyCatalog);
 
     const response = await request(app).get("/api/v1/readiness")
       .expect(503, { status: "unavailable" });

@@ -1,4 +1,5 @@
 import { createApp } from "./app.ts";
+import { createCatalog } from "./catalog.ts";
 import { checkDatabaseReadiness, createDatabasePool } from "./database.ts";
 
 const host = process.env.HOST ?? "127.0.0.1";
@@ -9,7 +10,7 @@ if (!Number.isInteger(port) || port < 1 || port > 65_535) {
 }
 
 const pool = createDatabasePool();
-const app = createApp(() => checkDatabaseReadiness(pool));
+const app = createApp(() => checkDatabaseReadiness(pool), createCatalog(pool));
 const server = app.listen(port, host, () => {
   console.log(`NewsLens API listening on http://${host}:${port}`);
 });

@@ -1,10 +1,10 @@
 # NewsLens working instructions
 
-NewsLens is an English-language, guest-first news discovery app with contextual feeds and multi-publication story comparison. Milestone 1 is ready for architectural review. Review [ROADMAP.md](ROADMAP.md), [TASKS.md](TASKS.md), [PROGRESS.md](PROGRESS.md), and the relevant decision records before making changes.
+NewsLens is an English-language, guest-first news discovery app with contextual feeds and multi-publication story comparison. Milestone 2 is ready for review. Review [ROADMAP.md](ROADMAP.md), [TASKS.md](TASKS.md), [PROGRESS.md](PROGRESS.md), and the relevant decision records before making changes.
 
 ## Architecture and engineering
 
-- The API uses Node.js 24, Express, and TypeScript. PostgreSQL owns durable application state. A separate Python 3.12 process will own ingestion and NLP. React, TypeScript, and Vite are planned for the web app.
+- The API uses Node.js 24, Express, and TypeScript. PostgreSQL owns durable application state. The separate Python 3.12 process currently imports fixtures and will own ingestion and NLP. The web app uses React, TypeScript, and Vite.
 - Use one numbered SQL migration history for both languages. Keep applied files immutable and use transactions for related writes. Use parameterized queries and validate API and provider inputs.
 - Add components as a milestone needs them. Keep integration tests reproducible with local PostgreSQL and self-contained data. Run lint, type checks, and relevant tests and record actual results.
 - Maintain the backlog and progress notes. Explain the problem, alternatives, data flow, how to run the feature, relevant security and cost implications, and interview questions after each milestone.

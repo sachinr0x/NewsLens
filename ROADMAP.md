@@ -5,8 +5,8 @@ The effort ranges assume one developer working close to full time. Approval, lic
 | Milestone | Effort | Review criteria |
 |---|---:|---|
 | 0. Research and feasibility | Completed in the initial assessment | Agree on the fixture-first approach, rights boundaries, and proposed architecture. |
-| 1. Architecture and foundation | 2–3 days | Fresh PostgreSQL, tracked migrations, an executable API health contract, and passing foundation checks. Architecture review precedes ingestion. |
-| 2. Ingestion and Latest | 3–4 days | Rerunnable fixture data, version-aware normalization, stable identity, and a guest feed showing actual API data. Approved external access is conditional. |
+| 1. Architecture and foundation | 2–3 days | Complete. Fresh PostgreSQL, tracked migrations, executable health probes, and passing foundation checks. |
+| 2. Ingestion and Latest | 3–4 days | Ready for review. Rerunnable fixtures, stable identity for metadata updates, and a guest feed showing actual API data. External access requires separate approval. |
 | 3. Topics and story clustering | 4–5 days | Evaluate grouping quality and display independent and syndicated coverage on a responsive story page. |
 | 4. AI summaries | 2–3 days | Run eligible async summaries, enforce a budget, disclose provenance, and show failure states. |
 | 5. Accounts and ranking | 4–5 days | Verify Google sign-in, preferences, reactions, bookmarks, Trending, For You, and account privacy controls. |

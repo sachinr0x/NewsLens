@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: NewsLens API
   version: 0.1.0
-  description: Implemented foundation endpoints.
+  description: Guest catalog and operational health endpoints.
 servers:
   - url: http://127.0.0.1:3000
 paths:
@@ -26,7 +26,7 @@ paths:
   /api/v1/readiness:
     get:
       operationId: getReadiness
-      summary: Check that the API can reach the foundational PostgreSQL schema
+      summary: Check that the API can reach the PostgreSQL article catalog
       responses:
         "200":
           description: Database and schema are ready
@@ -52,3 +52,99 @@ paths:
                 required: [status]
                 properties:
                   status: { type: string, const: unavailable }
+  /api/v1/feed/latest:
+    get:
+      operationId: listLatestArticles
+      summary: List eligible guest articles by publication time, newest first
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+        - name: cursor
+          in: query
+          description: nextCursor from a previous page
+          schema: { type: string }
+      responses:
+        "200":
+          description: Page, which can be empty
+          headers:
+            Cache-Control:
+              schema: { type: string, const: no-store }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, nextCursor]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Article"
+                  nextCursor: { type: [string, "null"] }
+        "400":
+          $ref: "#/components/responses/CatalogError"
+        "503":
+          $ref: "#/components/responses/CatalogError"
+  /api/v1/articles/{id}:
+    get:
+      operationId: getArticle
+      summary: Read the permitted metadata for one eligible article
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Eligible article
+          headers:
+            Cache-Control:
+              schema: { type: string, const: no-store }
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Article"
+        "400":
+          $ref: "#/components/responses/CatalogError"
+        "404":
+          $ref: "#/components/responses/CatalogError"
+        "503":
+          $ref: "#/components/responses/CatalogError"
+components:
+  responses:
+    CatalogError:
+      description: Invalid request, unavailable article, or unavailable catalog
+      headers:
+        Cache-Control:
+          schema: { type: string, const: no-store }
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [status, code, requestId]
+            properties:
+              status: { type: integer }
+              code:
+                type: string
+                enum: [INVALID_FEED_QUERY, INVALID_ARTICLE_ID, ARTICLE_UNAVAILABLE, CATALOG_UNAVAILABLE]
+              requestId: { type: string, format: uuid }
+  schemas:
+    Article:
+      type: object
+      required: [id, headline, description, publishedAt, source, originalUrl, isFixture]
+      properties:
+        id: { type: string, format: uuid }
+        headline: { type: string }
+        description: { type: [string, "null"] }
+        publishedAt: { type: string, format: date-time }
+        source:
+          type: object
+          required: [id, name]
+          properties:
+            id: { type: string, format: uuid }
+            name: { type: string }
+        originalUrl:
+          type: string
+          format: uri-reference
+          description: Local source view for fixtures, original publisher URL otherwise.
+        isFixture: { type: boolean }

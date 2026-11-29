@@ -1,6 +1,6 @@
 # ADR 0001 · Application and data foundation
 
-**Status** · Implemented for foundation and awaiting milestone review
+**Status** · Accepted for Milestone 2
 
 ## Decision
 

@@ -1,0 +1,90 @@
+{
+  "sources": [
+    { "slug": "civic-ledger", "name": "The Civic Ledger" },
+    { "slug": "field-notes", "name": "Field Notes Journal" },
+    { "slug": "evening-signal", "name": "The Evening Signal" },
+    { "slug": "public-workshop", "name": "Public Workshop" }
+  ],
+  "articles": [
+    {
+      "id": "libraries-after-hours",
+      "source": "civic-ledger",
+      "url": "https://civic-ledger.example.invalid/articles/libraries-after-hours?utm_source=demo",
+      "headline": "When the library stays open after dark",
+      "description": "A neighborhood library extends its evening hours, giving students and shift workers more time to use its quiet rooms and shared computers.",
+      "published_at": "2026-11-27T14:30:00Z"
+    },
+    {
+      "id": "bus-maps",
+      "source": "evening-signal",
+      "url": "https://evening-signal.example.invalid/articles/bus-maps",
+      "headline": "A new map makes the late bus easier to find",
+      "description": "A transit team tests a printed route map that highlights evening connections and the last service at each stop.",
+      "published_at": "2026-11-27T12:20:00Z"
+    },
+    {
+      "id": "shade-survey",
+      "source": "field-notes",
+      "url": "https://field-notes.example.invalid/articles/shade-survey",
+      "headline": "Volunteers walk the city to map shade",
+      "description": "Residents record where trees and awnings cool busy walking routes as part of a neighborhood heat survey.",
+      "published_at": "2026-11-27T10:10:00Z"
+    },
+    {
+      "id": "tool-library",
+      "source": "public-workshop",
+      "url": "https://public-workshop.example.invalid/articles/tool-library",
+      "headline": "The tool library starts with a single cupboard",
+      "description": "A repair group shares drills, clamps and hand tools through a lending cupboard at its weekend workshop.",
+      "published_at": "2026-11-27T07:45:00Z"
+    },
+    {
+      "id": "quiet-desks",
+      "source": "field-notes",
+      "url": "https://field-notes.example.invalid/articles/quiet-desks",
+      "headline": "After-hours study desks are drawing a different crowd",
+      "description": "In a fictional account of the library pilot, evening visitors describe what the extra opening hours change for them.",
+      "published_at": "2026-11-26T17:40:00Z"
+    },
+    {
+      "id": "seed-swap",
+      "source": "civic-ledger",
+      "url": "https://civic-ledger.example.invalid/articles/seed-swap",
+      "headline": "A seed swap brings balcony gardeners together",
+      "description": "Participants trade seeds and share notes on which herbs grow well in small containers.",
+      "published_at": "2026-11-26T11:30:00Z"
+    },
+    {
+      "id": "repair-cafe",
+      "source": "public-workshop",
+      "url": "https://public-workshop.example.invalid/articles/repair-cafe",
+      "headline": "At the repair café, fixing a radio is a group project",
+      "description": "A volunteer team shows how it diagnoses everyday faults before deciding what can be safely repaired.",
+      "published_at": "2026-11-25T15:20:00Z"
+    },
+    {
+      "id": "evening-platform",
+      "source": "evening-signal",
+      "url": "https://evening-signal.example.invalid/articles/evening-platform",
+      "headline": "Station staff try clearer signs for evening services",
+      "description": "The trial puts platform changes, accessibility details and departure times on a single notice board.",
+      "published_at": "2026-11-25T08:30:00Z"
+    },
+    {
+      "id": "play-street",
+      "source": "civic-ledger",
+      "url": "https://civic-ledger.example.invalid/articles/play-street",
+      "headline": "What neighbors learned from a one-day play street",
+      "description": "A short street closure makes room for games and gives residents a chance to test how visitors and deliveries can share the block.",
+      "published_at": "2026-11-24T09:15:00Z"
+    },
+    {
+      "id": "school-garden",
+      "source": "field-notes",
+      "url": "https://field-notes.example.invalid/articles/school-garden",
+      "headline": "A school garden puts weather lessons outside",
+      "description": "Students compare rainfall and soil readings while learning why plots in the same garden can behave differently.",
+      "published_at": "2026-11-23T10:00:00Z"
+    }
+  ]
+}

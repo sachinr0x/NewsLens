@@ -7,7 +7,7 @@ permissions:
   contents: read
 
 jobs:
-  foundation:
+  checks:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -18,11 +18,21 @@ jobs:
         with:
           node-version-file: .node-version
           cache: npm
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
       - run: npm ci
+      - run: python -m venv .venv
+      - run: .venv/bin/python -m pip install -e "./services/news-pipeline[dev]"
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      - run: npm run build
       - run: cp .env.example .env
       - run: docker compose up -d --wait db
       - run: npm run db:migrate
       - run: npm run test:integration
+      - run: npm run test:pipeline
+      - run: npm run ingest:fixtures
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e

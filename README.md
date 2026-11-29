@@ -1,20 +1,25 @@
 # NewsLens
 
-NewsLens is a news discovery and story comparison project. The current foundation provides a local PostgreSQL database, versioned migrations, and an Express API with liveness and readiness endpoints. See the [PRD](PRD.md), [roadmap](ROADMAP.md), and [architecture](docs/architecture.md) for planned reader features.
+NewsLens is a news discovery and story comparison project. The first working slice imports ten labeled demonstration articles into PostgreSQL, serves them through Express, and displays an API-backed Latest feed in React. The demo uses fictional publications. See the [PRD](PRD.md), [roadmap](ROADMAP.md), and [architecture](docs/architecture.md) for the full product scope.
 
 ## Run locally
 
-Use Node.js 24.2 or newer within major version 24, npm, and Docker Compose v2. Start Docker Desktop before running Compose on Windows. Python 3.12 is planned for ingestion and is optional for these commands.
+Use Node.js 24.2 or newer within major version 24, npm, Python 3.12, and Docker Compose v2. Start Docker Desktop before running Compose on Windows.
 
 ```powershell
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 npm.cmd ci
+if (-not (Test-Path .venv)) { py -3.12 -m venv .venv }
+& '.\.venv\Scripts\python.exe' -m pip install -e './services/news-pipeline[dev]'
 docker compose up -d --wait db
 npm.cmd run db:migrate
+npm.cmd run ingest:fixtures
 npm.cmd run dev
 ```
 
-On Linux or macOS use `cp -n .env.example .env` and `npm` in the equivalent commands. The sample values are for local development. If you change the database port or credentials, update `DATABASE_URL` to match. The app binds to `127.0.0.1:3000` and PostgreSQL to `127.0.0.1:5433` by default.
+In a second terminal at the repository root, run `npm.cmd run dev:web` and open [Latest](http://127.0.0.1:5173/). Vite forwards `/api` requests to the local API. On Linux or macOS use `cp -n .env.example .env`, `npm`, `python3.12 -m venv .venv`, and `.venv/bin/python` in the equivalent commands.
+
+The sample environment values are for local development. If you change the database port or credentials, update `DATABASE_URL` to match. Express binds to `127.0.0.1:3000` and PostgreSQL to `127.0.0.1:5433` by default.
 
 | Setting | Purpose |
 |---|---|
@@ -23,9 +28,11 @@ On Linux or macOS use `cp -n .env.example .env` and `npm` in the equivalent comm
 | `DATABASE_URL` | Database connection string for the API, migration runner, and integration tests. |
 | `HOST`, `PORT` | API bind address and port. |
 
-Open [liveness](http://127.0.0.1:3000/api/v1/health) and [readiness](http://127.0.0.1:3000/api/v1/readiness). Liveness returns 200 while Express is serving. Readiness returns 200 after the base schema is reachable, or 503 when the schema or database is unavailable.
+Open [liveness](http://127.0.0.1:3000/api/v1/health), [readiness](http://127.0.0.1:3000/api/v1/readiness), and [Latest JSON](http://127.0.0.1:3000/api/v1/feed/latest?limit=2). Liveness returns 200 while Express is serving. Readiness returns 200 when the article catalog is reachable, or 503 when the catalog or database is unavailable.
 
-Run the migration command again to verify that there is nothing new to apply. Stop the API with Ctrl+C and run `docker compose stop db` when you are done. The database volume persists between runs.
+Run `npm.cmd run ingest:fixtures` again to confirm the ten records remain unchanged. Use **Load more articles** to see the full feed and **Open demo source** to inspect attribution. To exercise an empty feed, open the UI after migrating a fresh database and before importing fixtures. To exercise a retryable failure, stop the local API, refresh the web page, restart the API, and choose **Try again**. Stop the development servers with Ctrl+C and run `docker compose stop db` when you are done. The database volume persists between runs.
+
+Use `npm.cmd run ingest:fixtures -- --file path/to/fixtures.json` to import another project-owned fixture file with the same structure as the [bundled demo corpus](services/news-pipeline/newslens_pipeline/demo.json). Article URLs must use the source-specific reserved demo host. Valid records from a file with malformed articles still import and the command reports rejected rows.
 
 ## Checks
 
@@ -34,8 +41,12 @@ npm.cmd run lint
 npm.cmd run typecheck
 npm.cmd test
 npm.cmd run test:integration
+npm.cmd run test:pipeline
+npm.cmd run build
+npm.cmd exec -- playwright install chromium
+npm.cmd run test:e2e
 ```
 
-The HTTP tests run without PostgreSQL. Integration tests use the local Compose account to create and clean up a uniquely named temporary database. Use a development database connection for those tests.
+The HTTP tests run without PostgreSQL. Integration tests use the local Compose account to create and clean up temporary databases. Browser tests use the ten bundled fixtures already imported into the development database and launch their own local API and web servers.
 
-See [the OpenAPI contract](docs/api/openapi.yaml), [content decisions](docs/research/content-rights.md), [dependency licenses](docs/dependency-licenses.md), and [progress](PROGRESS.md). The foundation contains no news data or AI integration.
+See [the OpenAPI contract](docs/api/openapi.yaml), [content decisions](docs/research/content-rights.md), [dependency licenses](docs/dependency-licenses.md), and [progress](PROGRESS.md).

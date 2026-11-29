@@ -1,5 +1,39 @@
 # NewsLens progress
 
+## 29 November 2026 · Milestone 2
+
+**Status** · Working guest Latest slice ready for review.
+
+### Completed
+
+- Added a Python 3.12 fixture CLI, a four-publication registry, and a catalog migration. The ten project-owned demo articles are labeled and use reserved fictional publisher origins.
+- Normalized timestamps and canonical URLs, preserved stable article IDs on corrections, and enforced provider-key and canonical-URL uniqueness. Invalid articles are rejected individually within a valid fixture file.
+- Added Latest and article endpoints, cursor pagination, and rights checks on API reads. A local demo source route uses the same stored metadata.
+- Added a responsive React feed with a text-first layout, system color scheme, publication attribution, loading and empty states, retry controls, and keyboard navigation.
+
+### Verification
+
+| Check | Result |
+|---|---|
+| `npm run db:migrate` and `npm run ingest:fixtures` twice | Catalog migration applied. First run inserted 10, second run returned 10 unchanged. |
+| `npm run lint`, `npm run typecheck`, and `npm run build` | Passed |
+| `npm test` and `npm run test:integration` | Four health tests and one PostgreSQL integration test passed. The database test covers pagination at tied and microsecond timestamps, visibility restrictions, migration concurrency, and history mismatch. |
+| `npm run test:pipeline` | One PostgreSQL integration test passed. It covers malformed inputs, exact duplicates, timezone conversion, stable corrections, and disabled source rejection. |
+| `npm run test:e2e` | Three local Chromium tests passed, covering actual API data, pagination, attribution, mobile keyboard navigation, and loading, failure, retry and empty states. |
+| Visual review | Checked desktop, mobile light and dark, and the demo attribution route in Chromium. |
+
+### Decisions and current limits
+
+- Store both original and canonical fixture URLs. The public link points to a local view because the source domains are fictional. Fixture content is the only enabled data source.
+- Latest uses a compound cursor with a full PostgreSQL timestamp and an article UUID. Offset pagination would be simpler but could skip or repeat rows when new items arrive between pages. An index on the same sort order supports bounded reads. The feed has no snapshot isolation across separate page requests.
+- The fixture importer is a one-shot command. This keeps local setup credential-free and avoids running an idle scheduler. A transaction lock serializes fixture runs, and database constraints protect durable identity.
+- No external data or infrastructure charges are needed for this slice. The hosted workflow is configured and awaits its first hosted run.
+
+### Learning notes
+
+- Follow `demo.json` through normalization and the importer transaction, then trace the SQL catalog query and the React relative fetch. Browser times use the device timezone while PostgreSQL stores instants.
+- Interview prompts: Why keep both a canonical URL and a provider key? How does a compound cursor handle articles published at the same time? How should a source revocation affect both the feed and a directly shared article link?
+
 ## 29 November 2026 · Milestone 1
 
 **Status** · Verified locally and awaiting architecture review.
