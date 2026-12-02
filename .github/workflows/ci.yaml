@@ -34,5 +34,7 @@ jobs:
       - run: npm run test:integration
       - run: npm run test:pipeline
       - run: npm run ingest:fixtures
+      - run: npm run stories:process
+      - run: npm run stories:evaluate
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e

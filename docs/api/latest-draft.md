@@ -12,4 +12,8 @@ This is the implemented guest catalog contract. See [OpenAPI](openapi.yaml) for 
 - A successful page has `items` and `nextCursor`. The last page uses `null`. Each item exposes article ID, headline, optional permitted description, ISO 8601 publication timestamp, source ID and name, original URL or local fixture destination, and a fixture flag.
 - Invalid input returns 400 with a stable error code and a request ID. An unavailable database returns a generic 503. A working but empty catalog returns 200 with empty items.
 
-`GET /api/v1/articles/{id}` returns the same metadata for an eligible item. Fixture destinations use `/demo/articles/{id}`. An unknown or suppressed item returns 404. Topic/source/region filters and conditional caching are future changes. Account-specific routes will use a session-derived user ID and private caching rules.
+`GET /api/v1/articles/{id}` returns the same metadata for an eligible item. Article responses include a topic, reporting origin, and story ID when known. Fixture destinations use `/demo/articles/{id}`. An unknown or suppressed item returns 404. Topic, source, and region filters and conditional caching are future changes.
+
+## Story coverage
+
+Use `GET /api/v1/stories` to list up to 20 stories by latest coverage, or provide a `limit` between 1 and 50. Use `GET /api/v1/stories/{id}` for eligible articles and coverage counts. An alias created by a merge resolves to the surviving ID. A story with zero eligible articles returns 404. Public counts describe the distinct publications and known reporting origins visible in the response.

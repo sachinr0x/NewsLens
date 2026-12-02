@@ -22,7 +22,8 @@ def import_fixtures(connection: Connection, path: Path) -> dict[str, int]:
                 integration = integrations[article.source.slug]
                 if not integration["enabled"] or not integration["storage_allowed"]:
                     raise ValueError("Source integration is disabled for ingestion")
-                outcome = upsert_article(cursor, article, integration)
+                origin_id = integrations[article.reporting_source_slug]["source_id"]
+                outcome = upsert_article(cursor, article, integration, origin_id)
             except ValueError as error:
                 result["rejected"] += 1
                 print(f"Fixture record {index} skipped ({error})", file=sys.stderr)
@@ -52,7 +53,7 @@ def register_source(cursor, source: Source) -> dict:
     )
     cursor.execute(
         """
-        SELECT i.id, i.enabled, i.storage_allowed, i.rights_version
+        SELECT i.id, i.source_id, i.enabled, i.storage_allowed, i.rights_version
         FROM newslens.source_integrations i
         JOIN newslens.sources s ON s.id = i.source_id
         WHERE s.slug = %s AND i.kind = 'fixture'
@@ -63,7 +64,7 @@ def register_source(cursor, source: Source) -> dict:
     return cursor.fetchone()
 
 
-def upsert_article(cursor, article: Article, integration: dict) -> str:
+def upsert_article(cursor, article: Article, integration: dict, origin_id) -> str:
     cursor.execute(
         """
         SELECT id, integration_id, content_hash, rights_version
@@ -81,7 +82,7 @@ def upsert_article(cursor, article: Article, integration: dict) -> str:
     content_hash = article.content_hash
     fields = (
         article.original_url, article.canonical_url, article.headline, article.description,
-        article.published_at, content_hash, rights_version,
+        article.published_at, content_hash, rights_version, origin_id,
     )
 
     if not matches:
@@ -89,8 +90,8 @@ def upsert_article(cursor, article: Article, integration: dict) -> str:
             """
             INSERT INTO newslens.articles (
                 original_url, canonical_url, headline, description, published_at,
-                content_hash, rights_version, integration_id, provider_article_id
-            ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+                content_hash, rights_version, reporting_source_id, integration_id, provider_article_id
+            ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
             """,
             (*fields, integration["id"], article.provider_id),
         )
@@ -104,7 +105,8 @@ def upsert_article(cursor, article: Article, integration: dict) -> str:
         """
         UPDATE newslens.articles
         SET original_url = %s, canonical_url = %s, headline = %s, description = %s,
-            published_at = %s, content_hash = %s, rights_version = %s, updated_at = now()
+            published_at = %s, content_hash = %s, rights_version = %s,
+            reporting_source_id = %s, topic_slug = NULL, updated_at = now()
         WHERE id = %s
         """,
         (*fields, existing["id"]),

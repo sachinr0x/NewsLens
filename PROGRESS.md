@@ -1,5 +1,26 @@
 # NewsLens progress
 
+## 30 November 2026 · Milestone 3
+
+**Status** · Topic classification and coverage comparison are verified locally and ready for review.
+
+- The fixture importer records reporting origin. The grouping CLI assigns topics and story IDs using eligible fixture metadata and skips unchanged assignments on rerun.
+- The Stories index and detail page add an attributed headline, side-by-side coverage, and a chronological timeline. The library example shows three publishing outlets and two reporting origins because one outlet ran a syndicated copy.
+- The operator CLI supports pinned moves and splits, audited merges, and aliases for old story links. Story titles and counts use eligible articles only, including after rights revocation or an input update.
+
+| Check | Result |
+|---|---|
+| Database migration, fixture import, story processing, and reruns | 11 articles and 9 stories on fresh data. A repeat processing run did zero work. |
+| Lint, type checking, and production web build | Passed |
+| Node HTTP and PostgreSQL tests | 5 passed, including merged aliases and omission of ineligible or stale story members. |
+| Python tests | 3 passed, including story corrections, pinned reprocessing, and labeled matching cases. |
+| Chromium smoke tests and visual review | 4 passed. Checked Latest navigation, demo attribution, keyboard access, and desktop and mobile comparison. |
+| Pairwise evaluation | 9/10 labeled pairs matched on 22 synthetic articles. Precision 100%, recall 90%, F1 94.7%. One strongly paraphrased pair was split. |
+
+The processor uses local lexical matching with the existing dependencies. Its 72-hour candidate window and 180-representative cap bound per-article search. Classification and grouping currently run on demand for fixture integrations. Neighboring topics, unnamed entities, widely separated coverage, and paraphrases remain difficult cases.
+
+For review, follow the article hash through ingestion, grouping, and public reads. Useful interview questions include how separate publication and origin counts affect ranking, how to prevent stale cluster labels, and which failure cases would justify adding embeddings. See the [design, run commands, and evaluation](docs/story-clustering.md).
+
 ## 29 November 2026 · Milestone 2
 
 **Status** · Working guest Latest slice ready for review.

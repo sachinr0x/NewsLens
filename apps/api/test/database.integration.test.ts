@@ -30,7 +30,7 @@ it("migrates concurrently and exposes a paginated, rights-aware catalog", async 
         return result.value;
       });
 
-      expect(applied).toEqual(["0001_catalog_schema.sql", "0002_article_catalog.sql"]);
+      expect(applied).toEqual(["0001_catalog_schema.sql", "0002_article_catalog.sql", "0003_story_catalog.sql"]);
       expect(await checkDatabaseReadiness(testPool)).toBe(true);
       expect(await runMigrations(testPool)).toEqual([]);
 
@@ -82,9 +82,54 @@ it("migrates concurrently and exposes a paginated, rights-aware catalog", async 
       await api.get("/api/v1/feed/latest?limit=51&cursor=invalid").expect(400);
       await api.get("/api/v1/feed/latest?limit=2&cursor=invalid").expect(400);
 
+      const storyId = (await testPool.query<{ id: string }>(
+        "INSERT INTO newslens.stories DEFAULT VALUES RETURNING id",
+      )).rows[0].id;
+      await testPool.query(`
+        UPDATE newslens.articles a SET reporting_source_id = i.source_id, topic_slug = 'civic-life'
+        FROM newslens.source_integrations i WHERE a.integration_id = i.id;
+        INSERT INTO newslens.sources (slug, name, website_url)
+        VALUES ('copy-journal', 'Copy Journal', 'https://copy-journal.example.invalid');
+        INSERT INTO newslens.source_integrations
+          (source_id, kind, enabled, storage_allowed, display_allowed, rights_version)
+        SELECT id, 'fixture', true, true, true, 'fixture-v1' FROM newslens.sources WHERE slug = 'copy-journal';
+        INSERT INTO newslens.articles (
+          integration_id, provider_article_id, original_url, canonical_url, headline,
+          published_at, content_hash, rights_version, reporting_source_id
+        )
+        SELECT i.id, 'syndicated', '/original/copy', '/canonical/copy', 'Syndicated',
+               '2026-11-27T16:00:00Z', 'hash', 'fixture-v1', origin.id
+        FROM newslens.source_integrations i JOIN newslens.sources s ON s.id = i.source_id
+        CROSS JOIN newslens.sources origin WHERE s.slug = 'copy-journal' AND origin.slug = 'test-journal';
+      `);
+      await testPool.query(`
+        INSERT INTO newslens.story_members (article_id, story_id, processed_hash, algorithm_version)
+        SELECT id, $1, content_hash, 'test' FROM newslens.articles
+        WHERE provider_article_id IN ('newest', 'syndicated', 'suppressed', 'stale-rights', 'expired')
+      `, [storyId]);
+      const alias = (await testPool.query<{ id: string }>(
+        "INSERT INTO newslens.stories (redirect_to) VALUES ($1) RETURNING id", [storyId],
+      )).rows[0].id;
+      const list = await api.get("/api/v1/stories").expect(200);
+      expect(list.body.items).toMatchObject([{
+        id: storyId, headline: "Newest", publicationCount: 2, knownOriginCount: 1, topic: { slug: "civic-life" },
+      }]);
+      const detail = await api.get(`/api/v1/stories/${alias}`).expect(200);
+      expect(detail.body).toMatchObject({
+        ...list.body.items[0],
+        articles: [
+          { headline: "Newest", reportingOrigin: { name: "Test Journal", syndicated: false } },
+          { headline: "Syndicated", reportingOrigin: { name: "Test Journal", syndicated: true } },
+        ],
+      });
+      await testPool.query("UPDATE newslens.articles SET content_hash = 'updated' WHERE provider_article_id = 'newest'");
+      const revised = await api.get(`/api/v1/stories/${storyId}`).expect(200);
+      expect(revised.body).toMatchObject({ headline: "Syndicated", publicationCount: 1 });
+
       await testPool.query("UPDATE newslens.source_integrations SET enabled = false");
       await api.get("/api/v1/feed/latest").expect(200, { items: [], nextCursor: null });
       await api.get(`/api/v1/articles/${firstArticle.id}`).expect(404);
+      await api.get(`/api/v1/stories/${storyId}`).expect(404);
 
       await testPool.query(
         "UPDATE public.schema_migrations SET checksum = $1 WHERE filename = $2",

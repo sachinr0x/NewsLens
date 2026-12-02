@@ -8,6 +8,25 @@ export interface Article {
   source: { id: string; name: string };
   originalUrl: string;
   isFixture: boolean;
+  storyId: string | null;
+  topic: { slug: string; name: string } | null;
+  reportingOrigin: { id: string; name: string; syndicated: boolean } | null;
+}
+
+export interface StorySummary {
+  id: string;
+  headline: string;
+  headlineSource: string;
+  topic: Article["topic"];
+  publicationCount: number;
+  knownOriginCount: number;
+  firstPublishedAt: string;
+  lastPublishedAt: string;
+  isFixture: boolean;
+}
+
+export interface StoryDetail extends StorySummary {
+  articles: Article[];
 }
 
 export interface LatestPage {

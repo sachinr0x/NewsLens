@@ -11,7 +11,7 @@
       "source": "civic-ledger",
       "url": "https://civic-ledger.example.invalid/articles/libraries-after-hours?utm_source=demo",
       "headline": "When the library stays open after dark",
-      "description": "A neighborhood library extends its evening hours, giving students and shift workers more time to use its quiet rooms and shared computers.",
+      "description": "Maple Square Library extends its evening opening hours in a pilot for students and shift workers who need access to study desks and computers.",
       "published_at": "2026-11-27T14:30:00Z"
     },
     {
@@ -43,8 +43,17 @@
       "source": "field-notes",
       "url": "https://field-notes.example.invalid/articles/quiet-desks",
       "headline": "After-hours study desks are drawing a different crowd",
-      "description": "In a fictional account of the library pilot, evening visitors describe what the extra opening hours change for them.",
+      "description": "Visitors to Maple Square Library describe how the pilot's extended evening hours changed when they can use the study desks.",
       "published_at": "2026-11-26T17:40:00Z"
+    },
+    {
+      "id": "maple-square-library-reprint",
+      "source": "evening-signal",
+      "reporting_source": "civic-ledger",
+      "url": "https://evening-signal.example.invalid/articles/maple-square-library-reprint",
+      "headline": "Maple Square Library adds evening opening hours",
+      "description": "Maple Square Library extends its evening opening hours in a pilot for students and shift workers who need access to study desks and computers.",
+      "published_at": "2026-11-27T15:10:00Z"
     },
     {
       "id": "seed-swap",

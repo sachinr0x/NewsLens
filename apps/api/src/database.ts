@@ -17,7 +17,7 @@ export function createDatabasePool(connectionString = getDatabaseUrl()) {
 
 export async function checkDatabaseReadiness(pool: Pool) {
   const query = {
-    text: "SELECT to_regclass('newslens.articles') IS NOT NULL AS ready",
+    text: "SELECT to_regclass('newslens.eligible_articles') IS NOT NULL AS ready",
     query_timeout: 2_000,
   };
   const { rows } = await pool.query<{ ready: boolean }>(query);

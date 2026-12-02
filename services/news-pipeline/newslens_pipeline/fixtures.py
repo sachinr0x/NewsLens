@@ -30,10 +30,12 @@ class Article:
     headline: str
     description: str | None
     published_at: datetime
+    reporting_source_slug: str
 
     @property
     def content_hash(self) -> str:
-        data = [self.canonical_url, self.headline, self.description, self.published_at.isoformat()]
+        data = [self.canonical_url, self.headline, self.description, self.published_at.isoformat(),
+                self.reporting_source_slug]
         encoded = json.dumps(data, ensure_ascii=False).encode("utf-8")
         return hashlib.sha256(encoded).hexdigest()
 
@@ -67,6 +69,9 @@ def normalize_article(record: object, sources: dict[str, Source]) -> Article:
         raise ValueError("Unknown source")
 
     source = sources[slug]
+    origin = read_slug(record.get("reporting_source", slug), "reporting source")
+    if origin not in sources:
+        raise ValueError("Unknown reporting source")
     original_url = read_text(record.get("url"), "URL", 2_048)
     description = record.get("description")
     return Article(
@@ -77,6 +82,7 @@ def normalize_article(record: object, sources: dict[str, Source]) -> Article:
         headline=read_text(record.get("headline"), "headline", 280),
         description=None if description is None else read_text(description, "description", 800),
         published_at=read_timestamp(record.get("published_at")),
+        reporting_source_slug=origin,
     )
 
 

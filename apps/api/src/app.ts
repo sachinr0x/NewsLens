@@ -60,6 +60,38 @@ export function createApp(checkReadiness: () => Promise<boolean>, catalog: Catal
     }
   });
 
+  app.get("/api/v1/stories", async (request, response) => {
+    response.set("Cache-Control", "no-store");
+    const query = parseLatestQuery(request.query.limit, undefined);
+    if (!query || request.query.cursor !== undefined) {
+      sendCatalogError(request, response, 400, "INVALID_STORY_QUERY");
+      return;
+    }
+    try {
+      response.json({ items: await catalog.stories(query.limit) });
+    } catch {
+      sendCatalogError(request, response, 503, "CATALOG_UNAVAILABLE");
+    }
+  });
+
+  app.get("/api/v1/stories/:id", async (request, response) => {
+    response.set("Cache-Control", "no-store");
+    if (!articleIdPattern.test(request.params.id)) {
+      sendCatalogError(request, response, 400, "INVALID_STORY_ID");
+      return;
+    }
+    try {
+      const story = await catalog.story(request.params.id);
+      if (!story) {
+        sendCatalogError(request, response, 404, "STORY_UNAVAILABLE");
+        return;
+      }
+      response.json(story);
+    } catch {
+      sendCatalogError(request, response, 503, "CATALOG_UNAVAILABLE");
+    }
+  });
+
   return app;
 }
 

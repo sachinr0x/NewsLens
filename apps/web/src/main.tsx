@@ -3,39 +3,11 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter, Link, NavLink, Route, Routes, useLocation, useParams } from "react-router";
 import { readCatalog, useCatalog } from "./catalog";
 import type { Article, LatestPage } from "./catalog";
+import { ArticleCard, ArticleMeta, DemoNotice } from "./article-card";
+import { Stories, StoryPage } from "./stories";
 import "./styles.css";
 
 const feedPath = "/api/v1/feed/latest?limit=6";
-const publicationTime = new Intl.DateTimeFormat(undefined, {
-  day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit",
-});
-
-function ArticleMeta({ article }: { article: Article }) {
-  return (
-    <div className="article-meta">
-      <span className="publication">{article.source.name}</span>
-      <time dateTime={article.publishedAt}>{publicationTime.format(new Date(article.publishedAt))}</time>
-      {article.isFixture && <span className="article-demo">Demo</span>}
-    </div>
-  );
-}
-
-function ArticleCard({ article, lead = false }: { article: Article; lead?: boolean }) {
-  return (
-    <article id={`article-${article.id}`} tabIndex={-1} className={lead ? "article article-lead" : "article"}>
-      <ArticleMeta article={article} />
-      <h2>{article.headline}</h2>
-      {article.description && <p>{article.description}</p>}
-      {article.isFixture
-        ? <Link className="article-link" to={article.originalUrl} aria-label={`Open demo source for ${article.headline}`}>Open demo source</Link>
-        : <a className="article-link" href={article.originalUrl} aria-label={`Read original article for ${article.headline}`}>Read original</a>}
-    </article>
-  );
-}
-
-function DemoNotice() {
-  return <aside className="demo-note"><strong>Demo edition</strong><span>Illustrative articles from fictional publications.</span></aside>;
-}
 
 function FeedResults({ page }: { page: LatestPage }) {
   const [items, setItems] = useState(page.items);
@@ -174,12 +146,14 @@ function App() {
       <header className="site-header">
         <div className="masthead">
           <Link className="brand" to="/" aria-label="NewsLens home"><span className="lens" aria-hidden="true" />NewsLens</Link>
-          <nav aria-label="Primary"><NavLink to="/" end>Latest</NavLink></nav>
+          <nav aria-label="Primary"><NavLink to="/" end>Latest</NavLink><NavLink to="/stories">Stories</NavLink></nav>
         </div>
       </header>
       <main id="main" className="page" tabIndex={-1} ref={main}>
         <Routes>
           <Route path="/" element={<Latest />} />
+          <Route path="/stories" element={<Stories />} />
+          <Route path="/stories/:id" element={<StoryPage />} />
           <Route path="/demo/articles/:id" element={<DemoArticle />} />
           <Route path="*" element={<section className="message"><h1>Page unavailable</h1><Link to="/">Back to Latest</Link></section>} />
         </Routes>

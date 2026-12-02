@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: NewsLens API
   version: 0.1.0
-  description: Guest catalog and operational health endpoints.
+  description: Guest article catalog, story coverage, and operational health endpoints.
 servers:
   - url: http://127.0.0.1:3000
 paths:
@@ -85,6 +85,61 @@ paths:
           $ref: "#/components/responses/CatalogError"
         "503":
           $ref: "#/components/responses/CatalogError"
+  /api/v1/stories:
+    get:
+      operationId: listStories
+      summary: List stories with eligible coverage, newest coverage first
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+      responses:
+        "200":
+          description: Story summaries, which can be empty
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/Story"
+        "400":
+          $ref: "#/components/responses/CatalogError"
+        "503":
+          $ref: "#/components/responses/CatalogError"
+  /api/v1/stories/{id}:
+    get:
+      operationId: getStory
+      summary: Read eligible coverage for a story or merged story alias
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: Story and coverage in publication order, oldest first
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/Story"
+                  - type: object
+                    required: [articles]
+                    properties:
+                      articles:
+                        type: array
+                        items:
+                          $ref: "#/components/schemas/Article"
+        "400":
+          $ref: "#/components/responses/CatalogError"
+        "404":
+          $ref: "#/components/responses/CatalogError"
+        "503":
+          $ref: "#/components/responses/CatalogError"
   /api/v1/articles/{id}:
     get:
       operationId: getArticle
@@ -126,12 +181,12 @@ components:
               status: { type: integer }
               code:
                 type: string
-                enum: [INVALID_FEED_QUERY, INVALID_ARTICLE_ID, ARTICLE_UNAVAILABLE, CATALOG_UNAVAILABLE]
+                enum: [INVALID_FEED_QUERY, INVALID_ARTICLE_ID, ARTICLE_UNAVAILABLE, INVALID_STORY_QUERY, INVALID_STORY_ID, STORY_UNAVAILABLE, CATALOG_UNAVAILABLE]
               requestId: { type: string, format: uuid }
   schemas:
     Article:
       type: object
-      required: [id, headline, description, publishedAt, source, originalUrl, isFixture]
+      required: [id, headline, description, publishedAt, source, originalUrl, isFixture, storyId, topic, reportingOrigin]
       properties:
         id: { type: string, format: uuid }
         headline: { type: string }
@@ -147,4 +202,34 @@ components:
           type: string
           format: uri-reference
           description: Local source view for fixtures, original publisher URL otherwise.
+        isFixture: { type: boolean }
+        storyId: { type: [string, "null"], format: uuid }
+        topic:
+          $ref: "#/components/schemas/Topic"
+        reportingOrigin:
+          type: [object, "null"]
+          required: [id, name, syndicated]
+          properties:
+            id: { type: string, format: uuid }
+            name: { type: string }
+            syndicated: { type: boolean }
+    Topic:
+      type: [object, "null"]
+      required: [slug, name]
+      properties:
+        slug: { type: string }
+        name: { type: string }
+    Story:
+      type: object
+      required: [id, headline, headlineSource, topic, publicationCount, knownOriginCount, firstPublishedAt, lastPublishedAt, isFixture]
+      properties:
+        id: { type: string, format: uuid }
+        headline: { type: string }
+        headlineSource: { type: string }
+        topic:
+          $ref: "#/components/schemas/Topic"
+        publicationCount: { type: integer, minimum: 1 }
+        knownOriginCount: { type: integer, minimum: 0 }
+        firstPublishedAt: { type: string, format: date-time }
+        lastPublishedAt: { type: string, format: date-time }
         isFixture: { type: boolean }

@@ -5,6 +5,8 @@ import { createApp } from "../src/app.ts";
 const emptyCatalog = {
   latest: async () => ({ items: [], nextCursor: null }),
   article: async () => null,
+  stories: async () => [],
+  story: async () => null,
 };
 
 describe("health endpoints", () => {

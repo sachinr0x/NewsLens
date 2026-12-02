@@ -10,13 +10,13 @@ test("shows persisted fixtures, loads the next page, and opens demo attribution"
   const stored = await page.request.get("/api/v1/feed/latest");
   expect(stored.ok()).toBe(true);
   const { items } = await stored.json();
-  expect(items).toHaveLength(10);
+  expect(items).toHaveLength(11);
   await expect(articles.first().getByRole("heading")).toHaveText(items[0].headline);
   await expect(articles.first()).toContainText(items[0].source.name);
   await expect(articles.first().getByText("Demo", { exact: true })).toBeVisible();
 
   await page.getByRole("button", { name: "Load more articles" }).click();
-  await expect(articles).toHaveCount(10);
+  await expect(articles).toHaveCount(11);
   await expect(articles.getByRole("heading")).toHaveText(items.map((item: { headline: string }) => item.headline));
   await expect(page.getByRole("button", { name: "Load more articles" })).toHaveCount(0);
 
